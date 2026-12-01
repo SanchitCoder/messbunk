@@ -41,3 +41,21 @@ export function errorHandler(err: unknown, _req: Request, res: Response, _next: 
   console.error('[api] unhandled error:', err);
   res.status(500).json({ error: `Something went wrong: ${message}` });
 }
+
+/** Tiny in-memory per-IP limiter so a public demo link can't burn the Groq budget. */
+export function rateLimit(max: number, windowMs: number) {
+  const hits = new Map<string, number[]>();
+  return (req: Request, res: Response, next: NextFunction): void => {
+    const now = Date.now();
+    const key = req.ip ?? 'unknown';
+    const recent = (hits.get(key) ?? []).filter((t) => now - t < windowMs);
+    if (recent.length >= max) {
+      res.status(429).json({ error: 'Too many AI requests. Please wait a minute and try again.' });
+      return;
+    }
+    recent.push(now);
+    hits.set(key, recent);
+    if (hits.size > 5000) hits.clear();
+    next();
+  };
+}

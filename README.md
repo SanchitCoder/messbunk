@@ -132,6 +132,24 @@ MessBunk/
 
 ---
 
+## Deployment
+
+MessBunk is **one Node process** (Express serves the API and the built React app) with a JSON-file database, so it needs a host that runs a long-lived server. Serverless hosts such as Vercel or Netlify functions are not a fit.
+
+```bash
+npm ci --include=dev && npm run build     # builds client/dist and type-checks the server
+NODE_ENV=production npm start             # serves everything on $PORT (default 3001)
+```
+
+**Render (recommended, free):** push the repo to GitHub → Render → *New → Blueprint* → pick the repo (it reads `render.yaml`) → paste `GROQ_API_KEY` in the dashboard → deploy. Railway and Fly.io work the same way: build command above, start command `npm start`, set the env vars from `.env.example`.
+
+Notes
+* **Never commit `.env`.** Set `GROQ_API_KEY` in the host's environment settings.
+* **Persistence:** data lives in `server/data/db.json`. On free hosts the disk is wiped on redeploy/restart and the app simply re-seeds, which is fine for a demo. Use `DB_FILE=/var/data/db.json` with a persistent disk if you need it kept.
+* **Free tiers sleep** after ~15 minutes idle (first load takes 30–60 s). Open the link once before recording or presenting, or use a paid always-on instance.
+* **Cost protection:** the two vision endpoints are limited to 10 requests/minute/IP. Anyone with the link can also use the Demo clock and **Reset demo** buttons, so share the link only with judges and teammates.
+* **One shared demo state:** everyone using the deployed link shares the same database and clock.
+
 ## What is real vs mocked
 
 | Real | Mocked / simulated |

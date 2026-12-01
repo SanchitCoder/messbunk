@@ -2,7 +2,7 @@
   "name": "messbunk",
   "private": true,
   "version": "1.0.0",
-  "description": "MessBunk — a Swiggy concept by Team Astra (Food for Thought 2.0 prototype)",
+  "description": "MessBunk \u2014 a Swiggy concept by Team Astra (Food for Thought 2.0 prototype)",
   "type": "module",
   "workspaces": [
     "client",
@@ -17,5 +17,8 @@
   },
   "devDependencies": {
     "concurrently": "^10.0.7"
+  },
+  "engines": {
+    "node": ">=20.11"
   }
 }

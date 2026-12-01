@@ -8,7 +8,8 @@ import cors from 'cors';
 import express from 'express';
 import { aiConfig } from './ai';
 import { SEED_VERSION, db, openDb, save } from './db';
-import { errorHandler } from './http';
+import fs from 'node:fs';
+import { errorHandler, rateLimit } from './http';
 import { ensureNudges, reconcile } from './logic';
 import { authRouter } from './routes/auth';
 import { demoRouter } from './routes/demo';
@@ -33,12 +34,26 @@ async function main(): Promise<void> {
   void ensureNudges();
 
   const app = express();
+  app.set('trust proxy', 1); // correct client IPs behind Render/Railway/Fly proxies
   app.use(cors());
   app.use(express.json({ limit: '15mb' }));
+  // Only the endpoints that call Groq's vision model are limited (10 per minute per IP).
+  app.use(['/api/menu/weekly/extract', '/api/menu/extract-today'], rateLimit(10, 60_000));
   app.use('/api', authRouter, menuRouter, ratingsRouter, ordersRouter, restaurantRouter, riderRouter, opsRouter, demoRouter);
   app.use('/api', (_req, res) => {
     res.status(404).json({ error: 'Unknown API route' });
   });
+
+  // Production: serve the built React app from the same server (one service, no CORS, no proxy).
+  const clientDist = path.resolve(import.meta.dirname, '../client/dist');
+  if (fs.existsSync(path.join(clientDist, 'index.html'))) {
+    app.use(express.static(clientDist, { maxAge: '1h', index: false }));
+    app.use((req, res, next) => {
+      if (req.method !== 'GET' || req.path.startsWith('/api')) return next();
+      res.sendFile(path.join(clientDist, 'index.html'));
+    });
+    console.log('  Serving web app from client/dist');
+  }
   app.use(errorHandler);
 
   app.listen(PORT, () => {

@@ -1,0 +1,20 @@
+# Render Blueprint: one web service serves both the API and the built React app.
+services:
+  - type: web
+    name: messbunk
+    runtime: node
+    plan: free            # free tier sleeps after ~15 min idle; use "starter" for an always-on demo link
+    buildCommand: npm ci --include=dev && npm run build
+    startCommand: npm start
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_VERSION
+        value: "22"
+      - key: GROQ_API_KEY
+        sync: false        # paste it in the Render dashboard, never in the repo
+      - key: GROQ_VISION_MODEL
+        value: qwen/qwen3.8-27b
+      - key: GROQ_TEXT_MODEL
+        value: openai/gpt-oss-20b
+      - key: TRIP_COST_INR
+        value: "40"
