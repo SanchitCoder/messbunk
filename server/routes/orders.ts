@@ -1,13 +1,14 @@
 import { Router } from 'express';
 import { z } from 'zod';
-import type { OrderDTO } from '../../shared/types';
-import { db, save } from '../db';
-import { HttpError, notFound, parse } from '../http';
+import type { OrderDTO } from '../../shared/types.js';
+import { db, save } from '../db.js';
+import { HttpError, notFound, parse } from '../http.js';
 import {
   cancelOrder,
   clockDTO,
   clockNow,
   createOrder,
+  afterWrite,
   ensureNudges,
   getSlot,
   getStudent,
@@ -17,7 +18,7 @@ import {
   setClock,
   slotDTO,
   switchToNormalDelivery,
-} from '../logic';
+} from '../logic.js';
 
 export const ordersRouter = Router();
 
@@ -51,7 +52,7 @@ ordersRouter.post('/orders', async (req, res) => {
   const slot = getSlot(body.slotId);
   const order = createOrder(student, slot, body.items, false);
   await save();
-  void ensureNudges();
+  await afterWrite(ensureNudges());
   res.status(201).json({ order: orderDTO(order) });
 });
 

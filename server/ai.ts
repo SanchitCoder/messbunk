@@ -2,7 +2,7 @@
 // Every function validates with zod, retries once, then falls back to a mock response.
 import Groq from 'groq-sdk';
 import { z, type ZodType } from 'zod';
-import { WEEKDAYS, type AiMode, type DayMenu, type WeekMenu } from '../shared/types';
+import { WEEKDAYS, type AiMode, type DayMenu, type WeekMenu } from '../shared/types.js';
 
 export const DEFAULT_VISION_MODEL = 'qwen/qwen3.8-27b';
 export const DEFAULT_TEXT_MODEL = 'openai/gpt-oss-20b';

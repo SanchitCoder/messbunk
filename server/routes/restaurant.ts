@@ -1,10 +1,10 @@
 import { Router } from 'express';
 import { z } from 'zod';
-import type { PrepSheetDTO, RestaurantPrepDTO } from '../../shared/types';
-import { RESTAURANTS, comboById, hostelById, restaurantById } from '../catalog';
-import { db, save } from '../db';
-import { HttpError, notFound, parse } from '../http';
-import { batchOrders, clockDTO, clockNow, getSlot, slotStatus } from '../logic';
+import type { PrepSheetDTO, RestaurantPrepDTO } from '../../shared/types.js';
+import { RESTAURANTS, comboById, hostelById, restaurantById } from '../catalog.js';
+import { db, save } from '../db.js';
+import { HttpError, notFound, parse } from '../http.js';
+import { batchOrders, clockDTO, clockNow, getSlot, slotStatus } from '../logic.js';
 
 export const restaurantRouter = Router();
 

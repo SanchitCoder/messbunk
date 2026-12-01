@@ -1,9 +1,9 @@
-import { BATCH_CAPACITY, INITIAL_CLOCK_MIN, MIN_BATCH_ORDERS, NORMAL_DELIVERY_FEE, feeForCount } from '../shared/constants';
-import { WEEKDAYS, type DayMenu, type HistoryRow, type HostelId, type Order, type WeekMenu, type Weekday } from '../shared/types';
-import { ALL_COMBOS, HOSTELS } from './catalog';
-import { SEED_VERSION, db, emptyData, resetData, save } from './db';
-import { HOSTEL_SCORE_BIAS, menuScore } from './dishes';
-import { addDays, ensureBots, ensureSlots, seedBotRatings, weekdayOf } from './logic';
+import { BATCH_CAPACITY, INITIAL_CLOCK_MIN, MIN_BATCH_ORDERS, NORMAL_DELIVERY_FEE, feeForCount } from '../shared/constants.js';
+import { WEEKDAYS, type DayMenu, type HistoryRow, type HostelId, type Order, type WeekMenu, type Weekday } from '../shared/types.js';
+import { ALL_COMBOS, HOSTELS } from './catalog.js';
+import { SEED_VERSION, db, emptyData, resetData, save } from './db.js';
+import { HOSTEL_SCORE_BIAS, menuScore } from './dishes.js';
+import { addDays, ensureBots, ensureSlots, seedBotRatings, weekdayOf } from './logic.js';
 
 // Deterministic RNG so everyone's "simulated history" looks identical.
 function mulberry32(seed: number): () => number {
@@ -75,10 +75,8 @@ const SCORE_TODAY: Record<'bh1' | 'bh2' | 'gh1', { target: number; n: number }> 
 const clamp = (v: number, lo: number, hi: number): number => Math.max(lo, Math.min(hi, v));
 
 export function localIsoDate(d = new Date()): string {
-  const y = d.getFullYear();
-  const m = String(d.getMonth() + 1).padStart(2, '0');
-  const day = String(d.getDate()).padStart(2, '0');
-  return `${y}-${m}-${day}`;
+  // Day 0 follows India time so a UTC server (Vercel) doesn't show yesterday's date in the evening.
+  return d.toLocaleDateString('en-CA', { timeZone: 'Asia/Kolkata' });
 }
 
 export async function seedDatabase(): Promise<void> {

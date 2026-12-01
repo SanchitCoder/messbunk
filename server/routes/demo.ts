@@ -1,16 +1,17 @@
 import { Router } from 'express';
 import { z } from 'zod';
-import { DAY_START_MIN, feeForCount } from '../../shared/constants';
-import type { ConfigDTO, HostelId } from '../../shared/types';
-import { tripCost } from '../analytics';
-import { aiConfig } from '../ai';
-import { HOSTELS, RESTAURANTS } from '../catalog';
-import { db, save } from '../db';
-import { HttpError, parse } from '../http';
+import { DAY_START_MIN, feeForCount } from '../../shared/constants.js';
+import type { ConfigDTO, HostelId } from '../../shared/types.js';
+import { tripCost } from '../analytics.js';
+import { aiConfig } from '../ai.js';
+import { HOSTELS, RESTAURANTS } from '../catalog.js';
+import { db, save } from '../db.js';
+import { HttpError, parse } from '../http.js';
 import {
   batchOrders,
   clockDTO,
   clockNow,
+  afterWrite,
   ensureNudges,
   getSlot,
   reconcile,
@@ -21,8 +22,8 @@ import {
   slotRestaurantIds,
   slotStatus,
   startNextDay,
-} from '../logic';
-import { seedDatabase } from '../seed';
+} from '../logic.js';
+import { seedDatabase } from '../seed.js';
 
 export const demoRouter = Router();
 
@@ -140,6 +141,6 @@ demoRouter.post('/demo/reset', async (_req, res) => {
   await seedDatabase();
   reconcile();
   await save();
-  void ensureNudges();
+  await afterWrite(ensureNudges());
   res.json({ ok: true, clock: clockDTO(), dayStartMin: DAY_START_MIN, sampleFee: feeForCount(1) });
 });

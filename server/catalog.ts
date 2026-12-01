@@ -1,4 +1,4 @@
-import type { Combo, HostelInfo, RestaurantInfo } from '../shared/types';
+import type { Combo, HostelInfo, RestaurantInfo } from '../shared/types.js';
 
 export const CAMPUS = 'KIET Group of Institutions, Ghaziabad';
 

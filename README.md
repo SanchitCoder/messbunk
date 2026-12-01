@@ -72,7 +72,9 @@ MessBunk/
 ├─ package.json            npm workspaces + concurrently
 ├─ shared/                 constants.ts  ← fee tiers, thresholds, clock presets (edit pricing here)
 │                          types.ts      ← entities + API DTOs shared by server & client
-├─ server/  (Express 5 + TypeScript via tsx, lowdb JSON file, zod, groq-sdk)
+├─ api/index.ts            Vercel serverless entry (exports the Express app)
+├─ vercel.json             Vercel build + rewrites
+├─ server/  (Express 5 + TypeScript via tsx, zod, groq-sdk; JSON file locally, Redis on Vercel)
 │  ├─ index.ts             boot, seed-if-empty, routes
 │  ├─ ai.ts                ALL Groq calls: extractWeeklyMenu, extractTodaysMeal, generateSlotNudge, explainDemand (+ mocks)
 │  ├─ logic.ts             demo clock, slot state machine, orders, cutoff processing, nudges, menu-change verification
@@ -134,21 +136,37 @@ MessBunk/
 
 ## Deployment
 
-MessBunk is **one Node process** (Express serves the API and the built React app) with a JSON-file database, so it needs a host that runs a long-lived server. Serverless hosts such as Vercel or Netlify functions are not a fit.
+### Option A: Vercel only (recommended)
+
+The whole project deploys to one Vercel project: the React app as static files, and the Express API as a single serverless function (`api/index.ts`). Because serverless functions are stateless, the demo database lives in **Redis (Upstash, free)** instead of a file.
+
+1. Push the repo to GitHub.
+2. Vercel → **Add New → Project** → import the repo. Leave *Root Directory* as the repo root. The settings in `vercel.json` are picked up automatically (framework preset: *Other*).
+3. Before the first deploy, open the project's **Storage** tab → **Create Database → Upstash Redis** (free) → connect it to the project. Vercel adds the `KV_REST_API_URL` / `KV_REST_API_TOKEN` variables for you.
+4. **Settings → Environment Variables**: add `GROQ_API_KEY` (and optionally `GROQ_VISION_MODEL`, `GROQ_TEXT_MODEL`, `TRIP_COST_INR`; see `.env.example`).
+5. Deploy. The first request seeds the simulated campus data into Redis.
+
+CLI alternative: `npm i -g vercel && vercel` then `vercel --prod`.
+
+How it works / things to know
+* `vercel.json` rewrites `/api/*` to the function and everything else to the SPA.
+* Every API call first checks a tiny version key in Redis and reloads the full state only when another instance changed it, so polling every 3 s stays cheap (≈1 Redis read per second per warm instance). Upstash's free tier is plenty for a demo; for a long public session upgrade or reduce open tabs.
+* Writes replace the whole document, so two simultaneous writes can overwrite each other. That's fine for a demo with one operator; a real product would use a proper database.
+* Without Redis configured, Vercel falls back to per-instance memory, so state can differ between requests. Always connect Redis.
+* The vision endpoints can take up to ~35 s with Groq, so the function allows 60 s (`maxDuration`). Request bodies are limited to ~4.5 MB on Vercel; photos are resized to ≤1280 px before upload so this is not an issue.
+* Everyone using the deployed link shares one database and one demo clock, and anyone can press **Reset demo**. Share the link only with judges and teammates. The two AI upload endpoints are rate-limited (10/min/IP).
+* **Never commit `.env`**; set secrets in Vercel's dashboard.
+
+### Option B: any long-running Node host (Render, Railway, Fly.io)
+
+One process serves the API and the built app, with a JSON-file database:
 
 ```bash
-npm ci --include=dev && npm run build     # builds client/dist and type-checks the server
+npm ci --include=dev && npm run build
 NODE_ENV=production npm start             # serves everything on $PORT (default 3001)
 ```
 
-**Render (recommended, free):** push the repo to GitHub → Render → *New → Blueprint* → pick the repo (it reads `render.yaml`) → paste `GROQ_API_KEY` in the dashboard → deploy. Railway and Fly.io work the same way: build command above, start command `npm start`, set the env vars from `.env.example`.
-
-Notes
-* **Never commit `.env`.** Set `GROQ_API_KEY` in the host's environment settings.
-* **Persistence:** data lives in `server/data/db.json`. On free hosts the disk is wiped on redeploy/restart and the app simply re-seeds, which is fine for a demo. Use `DB_FILE=/var/data/db.json` with a persistent disk if you need it kept.
-* **Free tiers sleep** after ~15 minutes idle (first load takes 30–60 s). Open the link once before recording or presenting, or use a paid always-on instance.
-* **Cost protection:** the two vision endpoints are limited to 10 requests/minute/IP. Anyone with the link can also use the Demo clock and **Reset demo** buttons, so share the link only with judges and teammates.
-* **One shared demo state:** everyone using the deployed link shares the same database and clock.
+On Render, create a **Blueprint** from the repo (`render.yaml`) and set `GROQ_API_KEY` in the dashboard. Free instances sleep when idle (first load 30–60 s) and lose the file on redeploy (the app simply re-seeds); use a persistent disk and `DB_FILE=/path/db.json` to keep data.
 
 ## What is real vs mocked
 

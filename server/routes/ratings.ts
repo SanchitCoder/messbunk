@@ -1,11 +1,12 @@
 import { Router } from 'express';
 import { z } from 'zod';
-import type { HostelId } from '../../shared/types';
-import { fmtMinute } from '../../shared/constants';
-import { HOSTELS } from '../catalog';
-import { db, save } from '../db';
-import { HttpError, parse } from '../http';
-import { clockNow, ensureNudges, getStudent, scoreFor } from '../logic';
+import type { HostelId } from '../../shared/types.js';
+import { fmtMinute } from '../../shared/constants.js';
+import { HOSTELS } from '../catalog.js';
+import { db, save } from '../db.js';
+import { HttpError, parse } from '../http.js';
+import { clockNow, afterWrite,
+  ensureNudges, getStudent, scoreFor } from '../logic.js';
 
 export const ratingsRouter = Router();
 
@@ -29,6 +30,6 @@ ratingsRouter.post('/ratings', async (req, res) => {
   if (existing) existing.stars = body.stars;
   else db.data.ratings.push({ studentId: student.id, hostelId: body.hostelId, day, meal: 'dinner', stars: body.stars });
   await save();
-  void ensureNudges();
+  await afterWrite(ensureNudges());
   res.json({ ...scoreFor(body.hostelId, day), myRating: body.stars });
 });

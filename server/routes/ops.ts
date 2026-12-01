@@ -1,5 +1,5 @@
 import { Router } from 'express';
-import { opsMetrics, predictions, slotCsv } from '../analytics';
+import { opsMetrics, predictions, slotCsv } from '../analytics.js';
 
 export const opsRouter = Router();
 

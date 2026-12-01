@@ -1,10 +1,10 @@
 import { Router } from 'express';
 import { z } from 'zod';
-import type { HostelId, Student } from '../../shared/types';
-import { HOSTELS } from '../catalog';
-import { db, save, uid } from '../db';
-import { HttpError, parse } from '../http';
-import { getStudent } from '../logic';
+import type { HostelId, Student } from '../../shared/types.js';
+import { HOSTELS } from '../catalog.js';
+import { db, save, uid } from '../db.js';
+import { HttpError, parse } from '../http.js';
+import { getStudent } from '../logic.js';
 
 export const authRouter = Router();
 

@@ -12,6 +12,6 @@
     "types": ["node"],
     "forceConsistentCasingInFileNames": true
   },
-  "include": ["**/*.ts", "../shared/**/*.ts"],
+  "include": ["**/*.ts", "../shared/**/*.ts", "../api/**/*.ts"],
   "exclude": ["node_modules", "data", "scripts/smoke.ts"]
 }

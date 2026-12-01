@@ -6,7 +6,7 @@ import {
   SKIPS_PER_ORDER,
   feeForCount,
   fmtMinute,
-} from '../shared/constants';
+} from '../shared/constants.js';
 import {
   WEEKDAYS,
   type HostelId,
@@ -20,11 +20,11 @@ import {
   type SlotKind,
   type Weekday,
   type WeekdayStat,
-} from '../shared/types';
-import { explainDemand, aiConfig } from './ai';
-import { HOSTELS, hostelById } from './catalog';
-import { db } from './db';
-import { activeDinner, batchOrders, clockDTO, clockNow, dateOfDay, prettyDate, scoreFor, slotOrders, slotStatus, weekdayOf } from './logic';
+} from '../shared/types.js';
+import { explainDemand, aiConfig } from './ai.js';
+import { HOSTELS, hostelById } from './catalog.js';
+import { db } from './db.js';
+import { activeDinner, batchOrders, clockDTO, clockNow, dateOfDay, prettyDate, scoreFor, slotOrders, slotStatus, weekdayOf } from './logic.js';
 
 export function tripCost(): number {
   const n = Number(process.env.TRIP_COST_INR);

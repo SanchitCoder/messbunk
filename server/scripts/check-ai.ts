@@ -3,7 +3,7 @@
 import path from 'node:path';
 import dotenv from 'dotenv';
 import Groq from 'groq-sdk';
-import { aiConfig, generateSlotNudge } from '../ai';
+import { aiConfig, generateSlotNudge } from '../ai.js';
 
 dotenv.config({ path: path.resolve(import.meta.dirname, '../../.env') });
 

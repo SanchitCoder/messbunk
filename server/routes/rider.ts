@@ -1,9 +1,9 @@
 import { Router } from 'express';
 import { z } from 'zod';
-import type { RiderBatchDTO, RiderBatchesDTO } from '../../shared/types';
-import { comboById, hostelById, restaurantById } from '../catalog';
-import { db, save } from '../db';
-import { HttpError, parse } from '../http';
+import type { RiderBatchDTO, RiderBatchesDTO } from '../../shared/types.js';
+import { comboById, hostelById, restaurantById } from '../catalog.js';
+import { db, save } from '../db.js';
+import { HttpError, parse } from '../http.js';
 import {
   allReady,
   batchOrders,
@@ -15,8 +15,8 @@ import {
   orderRestaurants,
   slotRestaurantIds,
   slotStatus,
-} from '../logic';
-import type { Slot } from '../../shared/types';
+} from '../logic.js';
+import type { Slot } from '../../shared/types.js';
 
 export const riderRouter = Router();
 

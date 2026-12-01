@@ -1,21 +1,22 @@
 import { Router } from 'express';
 import { z } from 'zod';
-import { REPORTS_TO_VERIFY } from '../../shared/constants';
-import type { HostelId, WeekMenu } from '../../shared/types';
-import { aiConfig, extractTodaysMeal, extractWeeklyMenu, weekSchema } from '../ai';
-import { HOSTELS, hostelById } from '../catalog';
-import { db, save } from '../db';
-import { HttpError, notFound, parse } from '../http';
+import { REPORTS_TO_VERIFY } from '../../shared/constants.js';
+import type { HostelId, WeekMenu } from '../../shared/types.js';
+import { aiConfig, extractTodaysMeal, extractWeeklyMenu, weekSchema } from '../ai.js';
+import { HOSTELS, hostelById } from '../catalog.js';
+import { db, save } from '../db.js';
+import { HttpError, notFound, parse } from '../http.js';
 import {
   awardFirstUpload,
   clockNow,
+  afterWrite,
   ensureNudges,
   ensureBots,
   getStudent,
   refreshVerification,
   submitMenuChange,
   todayMenuDTO,
-} from '../logic';
+} from '../logic.js';
 
 export const menuRouter = Router();
 
@@ -80,7 +81,7 @@ menuRouter.post('/menu/change', async (req, res) => {
   mustBeHostelMember(body.studentId, body.hostelId);
   const result = submitMenuChange(body.studentId, body.hostelId, body.meal, body.dishes);
   await save();
-  void ensureNudges();
+  await afterWrite(ensureNudges());
   res.json({
     status: result.status,
     reward: result.reward,

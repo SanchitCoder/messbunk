@@ -10,7 +10,7 @@ import {
   feeForCount,
   fmtMinute,
   nextTier,
-} from '../shared/constants';
+} from '../shared/constants.js';
 import {
   WEEKDAYS,
   type ClockDTO,
@@ -29,12 +29,12 @@ import {
   type TimelineStage,
   type TodayMenuDTO,
   type Weekday,
-} from '../shared/types';
-import { ALL_COMBOS, HOSTELS, comboById, hostelById, restaurantById } from './catalog';
-import { db, save, uid } from './db';
-import { HOSTEL_SCORE_BIAS, menuScore } from './dishes';
-import { HttpError } from './http';
-import { generateSlotNudge, aiConfig } from './ai';
+} from '../shared/types.js';
+import { ALL_COMBOS, HOSTELS, comboById, hostelById, restaurantById } from './catalog.js';
+import { IS_SERVERLESS, db, save, uid } from './db.js';
+import { HOSTEL_SCORE_BIAS, menuScore } from './dishes.js';
+import { HttpError } from './http.js';
+import { generateSlotNudge, aiConfig } from './ai.js';
 
 // ───────────── dates & clock ─────────────
 export function addDays(iso: string, n: number): string {
@@ -534,11 +534,18 @@ export function reconcile(): boolean {
   return changed;
 }
 
+/** On serverless hosts a function is frozen once it responds, so background work must be awaited there. */
+export const afterWrite = (work: Promise<void>): Promise<void> | undefined => {
+  if (IS_SERVERLESS) return work;
+  void work;
+  return undefined;
+};
+
 export async function setClock(day: number, minute: number): Promise<void> {
   db.data.meta.clock = { day, minute };
   reconcile();
   await save();
-  void ensureNudges();
+  await afterWrite(ensureNudges());
 }
 
 export function startNextDay(): Promise<void> {
