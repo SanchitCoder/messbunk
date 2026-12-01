@@ -1,0 +1,21 @@
+{
+  "name": "messbunk",
+  "private": true,
+  "version": "1.0.0",
+  "description": "MessBunk — a Swiggy concept by Team Astra (Food for Thought 2.0 prototype)",
+  "type": "module",
+  "workspaces": [
+    "client",
+    "server"
+  ],
+  "scripts": {
+    "dev": "concurrently -k -n api,web -c yellow,cyan \"npm run dev -w server\" \"npm run dev -w client\"",
+    "build": "npm run typecheck -w server && npm run build -w client",
+    "start": "npm run start -w server",
+    "ai:check": "npm run ai:check -w server",
+    "reset-data": "rm -f server/data/db.json"
+  },
+  "devDependencies": {
+    "concurrently": "^10.0.7"
+  }
+}
